@@ -18,7 +18,7 @@ Verify It is a working prototype: the full seller and buyer flows run in the bro
 
 ## 3. Quality
 
-- [ ] Component tests for the check result screens (verified, possible scam, unverified).
+- [x] Component tests for the check result screens (verified, possible scam, unverified).
 - [ ] End-to-end test of the seller → approval → buyer check flow with Playwright.
 - [ ] Accessibility pass on the marketplace filters and the message pop-up (keyboard and screen reader).
 - [ ] Split the large page components (`MarketplacePage`, `RegisterPage`) into smaller pieces.
