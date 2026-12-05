@@ -16,12 +16,14 @@ export function VehiclePage({ state, checkId }: { state: AppState; checkId: stri
   const [sent, setSent] = useState(false)
   const [draft, setDraft] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
+  const contact = useRef<HTMLButtonElement>(null)
+  const sentNote = useRef<HTMLParagraphElement>(null)
   const l = state.listings.find((x) => x.checkId === checkId)
 
   if (!l) {
     return (
       <section className="page vehicle">
-        <a className="vehicle-back" href="#/market">← {t('vp.back')}</a>
+        <a className="vehicle-back" href="#/market"><span aria-hidden="true">← </span>{t('vp.back')}</a>
         <p className="market-empty">{t('vp.missing')}</p>
       </section>
     )
@@ -49,7 +51,7 @@ export function VehiclePage({ state, checkId }: { state: AppState; checkId: stri
 
   return (
     <section className="page vehicle">
-      <a className="vehicle-back" href="#/market">← {t('vp.back')}</a>
+      <a className="vehicle-back" href="#/market"><span aria-hidden="true">← </span>{t('vp.back')}</a>
       {l.status === 'sold' && <p className="vehicle-sold" role="status">{t('cl.soldBanner')}</p>}
 
       <div className="vehicle-grid">
@@ -98,9 +100,9 @@ export function VehiclePage({ state, checkId }: { state: AppState; checkId: stri
             <p className="muted">{l.year} · {km} · {d.city}</p>
             <p className="vehicle-price">{price}</p>
             {sent ? (
-              <p className="vehicle-sent" role="status">{t('vp.sent', { name: d.seller })}</p>
+              <p className="vehicle-sent" role="status" tabIndex={-1} ref={sentNote}>{t('vp.sent', { name: d.seller })}</p>
             ) : (
-              <button type="button" className="button button-primary" onClick={() => { setDraft(t('vp.draft', { vehicle: title })); dialog.current?.showModal() }} disabled={l.status === 'sold'}>{t('vp.contact')}</button>
+              <button ref={contact} type="button" className="button button-primary" aria-haspopup="dialog" onClick={() => { setDraft(t('vp.draft', { vehicle: title })); dialog.current?.showModal() }} disabled={l.status === 'sold'}>{t('vp.contact')}</button>
             )}
             <div className="vehicle-seller">
               <span className="vehicle-avatar" aria-hidden="true">{d.seller.charAt(0)}</span>
@@ -109,10 +111,18 @@ export function VehiclePage({ state, checkId }: { state: AppState; checkId: stri
           </div>
         </aside>
       </div>
-      <dialog ref={dialog} className="vehicle-dialog" aria-labelledby="vehicle-dialog-title">
+      <dialog
+        ref={dialog}
+        className="vehicle-dialog"
+        aria-labelledby="vehicle-dialog-title"
+        aria-describedby="vehicle-dialog-desc"
+        // Ao fechar, o foco volta para onde a pessoa estava: o botão de contato (Esc ou Cancelar)
+        // ou, depois de enviar, a confirmação que substitui o botão e que o leitor de tela anuncia.
+        onClose={() => (sent ? sentNote.current : contact.current)?.focus()}
+      >
         <form method="dialog" onSubmit={() => setSent(true)}>
           <h2 id="vehicle-dialog-title">{t('vp.dialogTitle', { name: d.seller })}</h2>
-          <p className="muted">{title} · {price}</p>
+          <p className="muted" id="vehicle-dialog-desc">{title} · {price}<span className="visually-hidden">. {t('vp.dialogHint')}</span></p>
           <label className="field">
             {t('vp.message')}
             <textarea rows={5} value={draft} onChange={(e) => setDraft(e.target.value)} required />
