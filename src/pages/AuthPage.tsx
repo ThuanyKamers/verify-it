@@ -1,113 +1,15 @@
 import { useState, type FormEvent } from 'react'
-import { useI18n, type Lang } from '../i18n'
+import { useI18n, type MessageKey } from '../i18n'
 import { getAuthProvider, isValidTwoFactorCode, type Account, type AuthErrorCode, type AuthResult, type NotifyChannel } from '../lib/auth'
 import { missingDocuments, SELLER_DOCUMENTS, type DocumentFiles, type DocumentKind } from '../lib/documents'
 import type { Role } from '../lib/session'
 
-/** Textos da tela de conta, por idioma (recurso autocontido). */
-const COPY: Record<Lang, Record<string, string>> = {
-  pt: {
-    signinTab: 'Entrar',
-    signupTab: 'Criar conta',
-    name: 'Nome',
-    enable2fa: 'Ativar verificação em duas etapas (2FA)',
-    submitSignin: 'Entrar',
-    submitSignup: 'Criar conta',
-    twoFaTitle: 'Verificação em duas etapas',
-    twoFaLead: 'Digite o código de 6 dígitos do seu aplicativo autenticador.',
-    code: 'Código de 6 dígitos',
-    verify: 'Confirmar',
-    back: 'Voltar',
-    docsTitle: 'Documentos do vendedor',
-    docsLead: 'Para anunciar, comprove sua identidade uma vez: identidade (frente e verso) e uma selfie segurando o documento. Ficam guardados na sua conta.',
-    docChoose: 'Enviar arquivo',
-    docReplace: 'Trocar',
-    docPending: 'Pendente',
-    notifyTitle: 'Como quer receber o aviso da análise?',
-    notifyEmail: 'Por e-mail',
-    notifySms: 'Por SMS no celular',
-    phone: 'Celular (com DDD)',
-    demo: 'Demonstração: a conta fica só no seu navegador; nenhuma senha é guardada e, no 2FA, qualquer código de 6 dígitos funciona.',
-    'err.invalidEmail': 'E-mail inválido.',
-    'err.weakPassword': 'A senha precisa de pelo menos 8 caracteres.',
-    'err.emailInUse': 'Já existe uma conta com esse e-mail.',
-    'err.missingDocuments': 'Envie os documentos do vendedor para criar a conta.',
-    'err.invalidCredentials': 'E-mail ou senha incorretos.',
-    'err.invalidCode': 'Código inválido.',
-    'err.generic': 'Não foi possível concluir. Tente de novo.',
-    noAccountHint: 'Ainda não tem conta?',
-    goSignup: 'Criar conta',
-  },
-  en: {
-    signinTab: 'Sign in',
-    signupTab: 'Create account',
-    name: 'Name',
-    enable2fa: 'Enable two-factor authentication (2FA)',
-    submitSignin: 'Sign in',
-    submitSignup: 'Create account',
-    twoFaTitle: 'Two-factor verification',
-    twoFaLead: 'Enter the 6-digit code from your authenticator app.',
-    code: '6-digit code',
-    verify: 'Confirm',
-    back: 'Back',
-    docsTitle: 'Seller documents',
-    docsLead: 'To list a vehicle, prove your identity once: your ID (front and back) and a selfie holding it. They are kept on your account.',
-    docChoose: 'Upload file',
-    docReplace: 'Replace',
-    docPending: 'Missing',
-    notifyTitle: 'How do you want to hear the result?',
-    notifyEmail: 'By email',
-    notifySms: 'By SMS on your phone',
-    phone: 'Mobile number',
-    demo: 'Demo: your account stays in this browser; no password is stored and, for 2FA, any 6-digit code works.',
-    'err.invalidEmail': 'Invalid email.',
-    'err.weakPassword': 'Password must be at least 8 characters.',
-    'err.emailInUse': 'An account with this email already exists.',
-    'err.missingDocuments': 'Upload the seller documents to create the account.',
-    'err.invalidCredentials': 'Wrong email or password.',
-    'err.invalidCode': 'Invalid code.',
-    'err.generic': 'Could not complete. Please try again.',
-    noAccountHint: "Don't have an account yet?",
-    goSignup: 'Create account',
-  },
-  de: {
-    signinTab: 'Anmelden',
-    signupTab: 'Konto erstellen',
-    name: 'Name',
-    enable2fa: 'Zwei-Faktor-Authentifizierung (2FA) aktivieren',
-    submitSignin: 'Anmelden',
-    submitSignup: 'Konto erstellen',
-    twoFaTitle: 'Zwei-Faktor-Bestätigung',
-    twoFaLead: 'Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein.',
-    code: '6-stelliger Code',
-    verify: 'Bestätigen',
-    back: 'Zurück',
-    docsTitle: 'Verkäufer-Dokumente',
-    docsLead: 'Um zu inserieren, weisen Sie Ihre Identität einmal nach: Ausweis (Vorder- und Rückseite) und ein Selfie mit dem Ausweis. Sie bleiben in Ihrem Konto.',
-    docChoose: 'Datei hochladen',
-    docReplace: 'Ersetzen',
-    docPending: 'Fehlt',
-    notifyTitle: 'Wie möchten Sie das Ergebnis erfahren?',
-    notifyEmail: 'Per E-Mail',
-    notifySms: 'Per SMS aufs Handy',
-    phone: 'Handynummer',
-    demo: 'Demo: Ihr Konto bleibt in diesem Browser; es wird kein Passwort gespeichert und bei 2FA funktioniert jeder 6-stellige Code.',
-    'err.invalidEmail': 'Ungültige E-Mail.',
-    'err.weakPassword': 'Das Passwort braucht mindestens 8 Zeichen.',
-    'err.emailInUse': 'Mit dieser E-Mail existiert bereits ein Konto.',
-    'err.missingDocuments': 'Laden Sie die Verkäufer-Dokumente hoch, um das Konto zu erstellen.',
-    'err.invalidCredentials': 'E-Mail oder Passwort falsch.',
-    'err.invalidCode': 'Ungültiger Code.',
-    'err.generic': 'Konnte nicht abgeschlossen werden. Bitte erneut versuchen.',
-    noAccountHint: 'Noch kein Konto?',
-    goSignup: 'Konto erstellen',
-  },
-}
+/** Erros com mensagem própria; os demais usam a mensagem genérica. */
+const AUTH_ERRORS: AuthErrorCode[] = ['invalidEmail', 'weakPassword', 'emailInUse', 'missingDocuments', 'invalidCredentials', 'invalidCode']
 
 /** Tela de conta: criar conta, entrar e segundo fator (2FA). */
 export function AuthPage({ onAuthenticated }: { onAuthenticated: (account: Account) => void }) {
-  const { t, lang } = useI18n()
-  const c = COPY[lang]
+  const { t } = useI18n()
   const auth = getAuthProvider()
 
   const [mode, setMode] = useState<'signin' | 'signup'>('signin')
@@ -163,7 +65,7 @@ export function AuthPage({ onAuthenticated }: { onAuthenticated: (account: Accou
     resolve(await auth.verifyTwoFactor({ challengeId, code }))
   }
 
-  const errorText = error ? (c[`err.${error}`] ?? c['err.generic']) : null
+  const errorText = error ? t(AUTH_ERRORS.includes(error) ? (`auth.err.${error}` as MessageKey) : 'auth.err.generic') : null
 
   if (challengeId) {
     return (
@@ -173,10 +75,10 @@ export function AuthPage({ onAuthenticated }: { onAuthenticated: (account: Accou
           <p className="lead">{t('hero.lede')}</p>
         </div>
         <form className="form sheet" onSubmit={onVerify}>
-          <h2>{c.twoFaTitle}</h2>
-          <p className="muted">{c.twoFaLead}</p>
+          <h2>{t('auth.twoFaTitle')}</h2>
+          <p className="muted">{t('auth.twoFaLead')}</p>
           <label className="field">
-            {c.code}
+            {t('auth.code')}
             <input
               inputMode="numeric"
               autoComplete="one-time-code"
@@ -186,7 +88,7 @@ export function AuthPage({ onAuthenticated }: { onAuthenticated: (account: Accou
             />
           </label>
           {errorText && <p className="muted small" role="alert">{errorText}</p>}
-          <button type="submit" disabled={busy || !isValidTwoFactorCode(code)}>{c.verify}</button>
+          <button type="submit" disabled={busy || !isValidTwoFactorCode(code)}>{t('auth.verify')}</button>
           <button
             type="button"
             className="text-button"
@@ -196,7 +98,7 @@ export function AuthPage({ onAuthenticated }: { onAuthenticated: (account: Accou
               setError(null)
             }}
           >
-            {c.back}
+            {t('auth.back')}
           </button>
         </form>
       </section>
@@ -211,9 +113,9 @@ export function AuthPage({ onAuthenticated }: { onAuthenticated: (account: Accou
       </div>
 
       <form className="form sheet" onSubmit={onSubmit}>
-        <div className="lang-switch" role="group" aria-label={c.signinTab + ' / ' + c.signupTab}>
-          <button type="button" aria-pressed={mode === 'signin'} onClick={() => { setMode('signin'); setError(null) }}>{c.signinTab}</button>
-          <button type="button" aria-pressed={mode === 'signup'} onClick={() => { setMode('signup'); setError(null) }}>{c.signupTab}</button>
+        <div className="lang-switch" role="group" aria-label={t('auth.signinTab') + ' / ' + t('auth.signupTab')}>
+          <button type="button" aria-pressed={mode === 'signin'} onClick={() => { setMode('signin'); setError(null) }}>{t('auth.signinTab')}</button>
+          <button type="button" aria-pressed={mode === 'signup'} onClick={() => { setMode('signup'); setError(null) }}>{t('auth.signupTab')}</button>
         </div>
 
         <div className="role-buttons">
@@ -229,7 +131,7 @@ export function AuthPage({ onAuthenticated }: { onAuthenticated: (account: Accou
 
         {mode === 'signup' && (
           <label className="field">
-            {c.name}
+            {t('auth.name')}
             <input autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
           </label>
         )}
@@ -249,14 +151,14 @@ export function AuthPage({ onAuthenticated }: { onAuthenticated: (account: Accou
         {mode === 'signup' && (
           <label className="check">
             <input type="checkbox" checked={enable2fa} onChange={(e) => setEnable2fa(e.target.checked)} />
-            {c.enable2fa}
+            {t('auth.enable2fa')}
           </label>
         )}
 
         {needDocs && (
           <fieldset className="docs">
-            <legend>{c.docsTitle}</legend>
-            <p className="docs-lead">{c.docsLead}</p>
+            <legend>{t('auth.docsTitle')}</legend>
+            <p className="docs-lead">{t('auth.docsLead')}</p>
             <ul className="docs-list">
               {SELLER_DOCUMENTS.map((kind) => {
                 const file = documents[kind]
@@ -268,7 +170,7 @@ export function AuthPage({ onAuthenticated }: { onAuthenticated: (account: Accou
                       <small>{file ?? t(`doc.${kind}.hint`)}</small>
                     </div>
                     <label className="button button-quiet doc-upload">
-                      {file ? c.docReplace : c.docChoose}
+                      {file ? t('auth.docReplace') : t('auth.docChoose')}
                       <span className="visually-hidden">: {t(`doc.${kind}`)}</span>
                       <input
                         type="file"
@@ -287,18 +189,18 @@ export function AuthPage({ onAuthenticated }: { onAuthenticated: (account: Accou
 
         {needDocs && (
           <fieldset className="docs">
-            <legend>{c.notifyTitle}</legend>
+            <legend>{t('auth.notifyTitle')}</legend>
             <label className="check">
               <input type="radio" name="notifyBy" checked={notifyBy === 'email'} onChange={() => setNotifyBy('email')} />
-              {c.notifyEmail}
+              {t('auth.notifyEmail')}
             </label>
             <label className="check">
               <input type="radio" name="notifyBy" checked={notifyBy === 'sms'} onChange={() => setNotifyBy('sms')} />
-              {c.notifySms}
+              {t('auth.notifySms')}
             </label>
             {notifyBy === 'sms' && (
               <label className="field">
-                {c.phone}
+                {t('auth.phone')}
                 <input type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+55 11 90000-0000" />
               </label>
             )}
@@ -310,14 +212,14 @@ export function AuthPage({ onAuthenticated }: { onAuthenticated: (account: Accou
             <p>{errorText}</p>
             {mode === 'signin' && error === 'invalidCredentials' && (
               <p className="small">
-                {c.noAccountHint}{' '}
-                <button type="button" className="text-button" onClick={() => { setMode('signup'); setError(null) }}>{c.goSignup}</button>
+                {t('auth.noAccountHint')}{' '}
+                <button type="button" className="text-button" onClick={() => { setMode('signup'); setError(null) }}>{t('auth.goSignup')}</button>
               </p>
             )}
           </div>
         )}
-        <button type="submit" disabled={busy || (needDocs && docsMissing.length > 0)}>{mode === 'signup' ? c.submitSignup : c.submitSignin}</button>
-        <p className="muted small">{c.demo}</p>
+        <button type="submit" disabled={busy || (needDocs && docsMissing.length > 0)}>{mode === 'signup' ? t('auth.submitSignup') : t('auth.submitSignin')}</button>
+        <p className="muted small">{t('auth.demo')}</p>
       </form>
     </section>
   )
