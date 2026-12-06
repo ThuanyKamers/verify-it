@@ -49,6 +49,7 @@ export function MarketPage({ state }: { state: AppState }) {
   const [radius, setRadius] = useState(50)
   const [sort, setSort] = useState<Sort>('new')
   const gridRef = useRef<HTMLUListElement>(null)
+  const searchRef = useRef<HTMLInputElement>(null)
 
   const all = useMemo(() => vehicles(state), [state])
   const cities = useMemo(() => [...new Set([...Object.keys(CITIES), ...all.map((v) => v.details.city)])].sort((a, b) => a.localeCompare(b, locale)), [all, locale])
@@ -91,7 +92,16 @@ export function MarketPage({ state }: { state: AppState }) {
           gsap.to(batch, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out', stagger: 0.08, overwrite: true }),
       })
     }, grid)
-    return () => ctx.revert()
+    // Quem navega pelo teclado pode chegar a um card antes da animação: mostra-o assim que recebe o foco.
+    const reveal = (e: FocusEvent) => {
+      const card = (e.target as HTMLElement).closest<HTMLElement>('.car-card')
+      if (card) gsap.set(card, { opacity: 1, y: 0 })
+    }
+    grid.addEventListener('focusin', reveal)
+    return () => {
+      grid.removeEventListener('focusin', reveal)
+      ctx.revert()
+    }
   }, [shown])
 
   const credits = useMemo(() => [...new Map(all.flatMap((v) => (v.photo ? [[v.photo.file, v.photo] as const] : []))).values()], [all])
@@ -101,6 +111,8 @@ export function MarketPage({ state }: { state: AppState }) {
     setKind('')
     setCity('')
     setRadius(50)
+    // O botão some depois de limpar: devolve o foco ao início dos filtros para não perder a posição.
+    searchRef.current?.focus()
   }
 
   return (
@@ -108,10 +120,10 @@ export function MarketPage({ state }: { state: AppState }) {
       <h1>{t('mk.title')}</h1>
       <p className="lead">{t('mk.lead')}</p>
 
-      <form className="market-filters" onSubmit={(e) => e.preventDefault()} role="search">
+      <form className="market-filters" onSubmit={(e) => e.preventDefault()} role="search" aria-label={t('mk.filters')}>
         <label className="field market-search">
           {t('mk.search')}
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('mk.searchPh')} />
+          <input ref={searchRef} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('mk.searchPh')} />
         </label>
         <label className="field">
           {t('mk.type')}
@@ -130,9 +142,10 @@ export function MarketPage({ state }: { state: AppState }) {
         </label>
         <label className="field">
           {t('mk.radius')}
-          <select value={radius} onChange={(e) => setRadius(Number(e.target.value))} disabled={!place}>
+          <select value={radius} onChange={(e) => setRadius(Number(e.target.value))} disabled={!place} aria-describedby={place ? undefined : 'market-radius-hint'}>
             {RADII.map((r) => <option key={r} value={r}>{t('mk.radiusKm', { km: r })}</option>)}
           </select>
+          {!place && <span id="market-radius-hint" className="visually-hidden">{t('mk.radiusHint')}</span>}
         </label>
         <label className="field">
           {t('mk.sort')}
@@ -144,10 +157,10 @@ export function MarketPage({ state }: { state: AppState }) {
         </label>
       </form>
 
-      {unknownPlace && <p id="market-place-error" className="market-note">{t('mk.unknownPlace', { city: place })}</p>}
+      {unknownPlace && <p id="market-place-error" className="market-note" role="alert">{t('mk.unknownPlace', { city: place })}</p>}
 
       <div className="market-bar">
-        <p role="status">{shown.length === 1 ? t('mk.results.one') : t('mk.results', { n: shown.length })}</p>
+        <p role="status" aria-live="polite" aria-atomic="true">{shown.length === 1 ? t('mk.results.one') : t('mk.results', { n: shown.length })}</p>
         {filtered && <button type="button" className="text-button" onClick={reset}>{t('mk.reset')}</button>}
       </div>
 
