@@ -144,7 +144,7 @@ export function LeboncoinPage({ listing: l }: { listing: Listing }) {
       </div>
 
       <main className="lbc-wrap">
-        <nav className="lbc-crumb" aria-label="Breadcrumb">
+        <nav className="lbc-crumb" aria-label={t('lbc.breadcrumb')}>
           <a href="#" onClick={(e) => e.preventDefault()}>{t('lbc.home')}</a><Icon name="next" />
           <a href="#" onClick={(e) => e.preventDefault()}>{t(moto ? 'cl.category.moto' : 'cl.category')}</a><Icon name="next" />
           <a href="#" onClick={(e) => e.preventDefault()}>{d.city}</a><Icon name="next" />
