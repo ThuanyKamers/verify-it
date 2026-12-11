@@ -84,3 +84,18 @@ describe('placas italianas', () => {
     expect(maskPlate('AB 123 CD')).toBe('AB 123 **')
   })
 })
+
+describe('placas espanholas', () => {
+  it('aceita 1234 BCD e reconhece sem país escolhido', () => {
+    expect(normalizePlate('1234bcd', 'ES')).toBe('1234 BCD')
+    expect(normalizePlate('0000-XYZ')).toBe('0000 XYZ')
+  })
+  it('recusa vogais, Ñ e Q', () => {
+    expect(isValidPlate('1234 BAD', 'ES')).toBe(false)
+    expect(isValidPlate('1234 BCQ', 'ES')).toBe(false)
+    expect(isValidPlate('123 BCD', 'ES')).toBe(false)
+  })
+  it('esconde o fim da placa', () => {
+    expect(maskPlate('1234 BCD')).toBe('1234 B**')
+  })
+})
