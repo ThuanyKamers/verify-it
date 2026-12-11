@@ -99,3 +99,19 @@ describe('placas espanholas', () => {
     expect(maskPlate('1234 BCD')).toBe('1234 B**')
   })
 })
+
+describe('placas holandesas', () => {
+  it('aceita os formatos atuais e põe hífens entre os grupos', () => {
+    expect(normalizePlate('12bdf3', 'NL')).toBe('12-BDF-3')
+    expect(normalizePlate('X-999-ZZ', 'NL')).toBe('X-999-ZZ')
+    expect(normalizePlate('1 kv 234', 'NL')).toBe('1-KV-234')
+  })
+  it('recusa vogais, C, Q e grupos fora dos formatos', () => {
+    expect(isValidPlate('12-BAF-3', 'NL')).toBe(false)
+    expect(isValidPlate('12-BCF-3', 'NL')).toBe(false)
+    expect(isValidPlate('12-34-BD', 'NL')).toBe(false)
+  })
+  it('esconde os dois últimos caracteres mesmo quando o último grupo tem um só', () => {
+    expect(maskPlate('12-BDF-3')).toBe('12-BD*-*')
+  })
+})

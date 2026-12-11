@@ -10,7 +10,7 @@ export function clean(value: string): string {
 const DE_PATTERN = /^([A-ZÄÖÜ]{1,3})[\s-]*([A-Z]{1,2})[\s-]*([1-9][0-9]{0,3})([EH]?)$/
 
 /** Países de placa aceitos: os dos sites de anúncio que o protótipo cobre. */
-export const PLATE_COUNTRIES = ['DE', 'PT', 'FR', 'IT', 'ES', 'BR'] as const
+export const PLATE_COUNTRIES = ['DE', 'PT', 'FR', 'IT', 'ES', 'NL', 'BR'] as const
 export type PlateCountry = (typeof PLATE_COUNTRIES)[number]
 
 interface PlateSpec {
@@ -26,6 +26,19 @@ function normalizePt(value: string): string | null {
   if (!m) return null
   const kinds = m.slice(1).map((g) => (/^[A-Z]{2}$/.test(g) ? 'L' : /^\d{2}$/.test(g) ? 'D' : 'X')).join('')
   return ['LDD', 'DLD', 'DDL', 'LDL'].includes(kinds) ? m.slice(1).join('-') : null
+}
+
+/** Formatos holandeses desde 1999: três grupos que alternam letras e números (99-XXX-9, X-999-XX, 9-XX-999...). */
+const NL_SHAPES = ['2-3-1', '1-3-2', '3-2-1', '1-2-3']
+const NL_LETTER = '[BDFGHJKLNPRSTVXZ]'
+
+function normalizeNl(value: string): string | null {
+  const compact = value.replace(/[\s-]/g, '')
+  const groups = compact.match(/\d+|[A-Z]+/g)
+  if (!groups || groups.length !== 3 || compact.length !== 6) return null
+  if (!NL_SHAPES.includes(groups.map((g) => g.length).join('-'))) return null
+  if (!groups.every((g) => /^\d+$/.test(g) || new RegExp(`^${NL_LETTER}+$`).test(g))) return null
+  return groups.join('-')
 }
 
 export const PLATES: Record<PlateCountry, PlateSpec> = {
@@ -61,6 +74,8 @@ export const PLATES: Record<PlateCountry, PlateSpec> = {
       return m ? `${m[1]} ${m[2]}` : null
     },
   },
+  // Holanda: letras sem vogais, C nem Q. Escrita com hífens entre os grupos.
+  NL: { example: '12-BDF-3', normalize: normalizeNl },
   // Mercosul (ABC1D23) e o modelo antigo (ABC-1234), escritos sem hífen.
   BR: {
     example: 'ABC1D23',
@@ -123,5 +138,12 @@ export function maskPlate(plate: string): string {
     return `${m[1]} ${m[2]} ${digits}${m[4]}`
   }
   if (!normalizePlate(plate)) return plate
-  return plate.replace(/[A-Z0-9]{2}$/i, '**')
+  // Os dois últimos caracteres, pulando hífens e espaços (12-BDF-3 vira 12-BD*-*).
+  let hidden = 0
+  return plate
+    .split('')
+    .reverse()
+    .map((ch) => (/[A-Z0-9]/i.test(ch) && hidden < 2 ? (hidden++, '*') : ch))
+    .reverse()
+    .join('')
 }
