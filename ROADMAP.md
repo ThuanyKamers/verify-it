@@ -14,7 +14,7 @@ Verify It is a working prototype: the full seller and buyer flows run in the bro
 - [ ] Separate reviewer role: today the seller's own activity page simulates the approvals; move them to a reviewer screen.
 - [ ] Expire reports after a time window and let the owner contest a report.
 - [ ] Detect the same photos reused on a different link (perceptual hash of the sample photos).
-- [ ] More plate formats per country in `PlateInput` (Italy, Spain, Netherlands).
+- [x] More plate formats per country in `PlateInput` (Italy, Spain, Netherlands).
 
 ## 3. Quality
 
@@ -22,7 +22,7 @@ Verify It is a working prototype: the full seller and buyer flows run in the bro
 - [ ] End-to-end test of the seller → approval → buyer check flow with Playwright.
 - [x] Accessibility pass on the marketplace filters and the message pop-up (keyboard and screen reader).
 - [ ] Split the large page components (`MarketplacePage`, `RegisterPage`) into smaller pieces.
-- [ ] Move the inline strings that are still outside [`src/i18n.tsx`](src/i18n.tsx) into it.
+- [x] Move the inline strings that are still outside [`src/i18n.tsx`](src/i18n.tsx) into it, with a test that keeps the three languages in sync.
 
 ## 4. Docs
 
