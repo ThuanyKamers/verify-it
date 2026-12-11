@@ -70,3 +70,48 @@ describe('placas de outros países', () => {
     expect(maskPlate('ABC1D23')).toBe('ABC1D**')
   })
 })
+
+describe('placas italianas', () => {
+  it('aceita AB 123 CD com ou sem separadores', () => {
+    expect(normalizePlate('ab123cd', 'IT')).toBe('AB 123 CD')
+    expect(normalizePlate('GA-456-XY', 'IT')).toBe('GA 456 XY')
+  })
+  it('recusa letras que a Itália não usa (I, O, Q, U)', () => {
+    expect(isValidPlate('AI 123 CD', 'IT')).toBe(false)
+    expect(isValidPlate('AB 123 CU', 'IT')).toBe(false)
+  })
+  it('esconde o fim da placa', () => {
+    expect(maskPlate('AB 123 CD')).toBe('AB 123 **')
+  })
+})
+
+describe('placas espanholas', () => {
+  it('aceita 1234 BCD e reconhece sem país escolhido', () => {
+    expect(normalizePlate('1234bcd', 'ES')).toBe('1234 BCD')
+    expect(normalizePlate('0000-XYZ')).toBe('0000 XYZ')
+  })
+  it('recusa vogais, Ñ e Q', () => {
+    expect(isValidPlate('1234 BAD', 'ES')).toBe(false)
+    expect(isValidPlate('1234 BCQ', 'ES')).toBe(false)
+    expect(isValidPlate('123 BCD', 'ES')).toBe(false)
+  })
+  it('esconde o fim da placa', () => {
+    expect(maskPlate('1234 BCD')).toBe('1234 B**')
+  })
+})
+
+describe('placas holandesas', () => {
+  it('aceita os formatos atuais e põe hífens entre os grupos', () => {
+    expect(normalizePlate('12bdf3', 'NL')).toBe('12-BDF-3')
+    expect(normalizePlate('X-999-ZZ', 'NL')).toBe('X-999-ZZ')
+    expect(normalizePlate('1 kv 234', 'NL')).toBe('1-KV-234')
+  })
+  it('recusa vogais, C, Q e grupos fora dos formatos', () => {
+    expect(isValidPlate('12-BAF-3', 'NL')).toBe(false)
+    expect(isValidPlate('12-BCF-3', 'NL')).toBe(false)
+    expect(isValidPlate('12-34-BD', 'NL')).toBe(false)
+  })
+  it('esconde os dois últimos caracteres mesmo quando o último grupo tem um só', () => {
+    expect(maskPlate('12-BDF-3')).toBe('12-BD*-*')
+  })
+})

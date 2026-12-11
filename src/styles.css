@@ -158,6 +158,9 @@ input[type='file']::file-selector-button { margin-right: 0.8rem; padding: 0.35re
 .plate-mercosul { display: flex; align-items: center; justify-content: center; position: relative; height: 1.5rem; background: #003399; color: #fff; font: 700 0.95rem/1 var(--text); letter-spacing: 0.25em; }
 .plate-mercosul svg { position: absolute; right: 0.5rem; width: 1.4rem; height: 1rem; }
 .plate-br .plate-input { letter-spacing: 0.08em; }
+.plate-nl { background: #f7c600; }
+.plate-nl .plate-input::placeholder { color: #8a7420; }
+.plate-it .plate-region { font-size: 0.95rem; }
 .plate:focus-within { outline: 3px solid var(--plate); outline-offset: 3px; }
 .plate-band { display: grid; align-content: center; justify-items: center; flex: none; width: 2.6rem; background: var(--plate); color: #fff; font: 700 1.1rem/1 var(--display); }
 .plate-band svg { width: 1.6rem; height: 1.6rem; margin-bottom: 0.15rem; fill: #fc0; }

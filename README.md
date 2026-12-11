@@ -56,7 +56,7 @@ English (default), Portuguese and German, with a switch at the top of the page. 
 
 ## Prototype limitations
 
-- Ownership verification is **simulated**: we only check the plate and VIN format and the RENAVAM check digit. A real lookup requires integration with DETRAN/SENATRAN.
+- Ownership verification is **simulated**: we only check the plate format (Germany, Portugal, France, Italy, Spain, the Netherlands and Brazil) and the VIN format and the RENAVAM check digit. A real lookup requires integration with DETRAN/SENATRAN.
 - Data stays **in the browser** (localStorage), with fictitious sample listings. For a seller and a buyer on different devices, replace `localStore` in [`src/lib/store.ts`](src/lib/store.ts) with an online database (e.g. Supabase).
 
 ## Running it locally

@@ -13,7 +13,7 @@ interface Props {
 }
 
 /** Letra do país na faixa azul da UE. */
-const EU_CODE: Partial<Record<PlateCountry, string>> = { DE: 'D', PT: 'P', FR: 'F' }
+const EU_CODE: Partial<Record<PlateCountry, string>> = { DE: 'D', PT: 'P', FR: 'F', IT: 'I', ES: 'E', NL: 'NL' }
 
 function EuBand({ code }: { code: string }) {
   return (
@@ -35,7 +35,7 @@ function MercosulBand() {
 }
 
 /**
- * Campo de placa desenhado como a placa do país escolhido (Alemanha, Portugal, França ou Brasil).
+ * Campo de placa desenhado como a placa do país escolhido (Alemanha, Portugal, França, Itália, Espanha, Holanda ou Brasil).
  * É o campo de verdade, não uma imagem; o seletor ao lado troca o país e o formato aceito.
  */
 export function PlateInput({ value, onChange, country, onCountryChange, label, hint, invalid }: Props) {
@@ -77,6 +77,7 @@ export function PlateInput({ value, onChange, country, onCountryChange, label, h
           {euCode && <EuBand code={euCode} />}
           {input}
           {country === 'FR' && <span className="plate-region" aria-hidden="true">75</span>}
+          {country === 'IT' && <span className="plate-region" aria-hidden="true">RM</span>}
         </div>
       </div>
       {hint && <small id={`${id}-hint`}>{hint}</small>}
