@@ -137,7 +137,7 @@ export function AuthPage({ onAuthenticated }: { onAuthenticated: (account: Accou
         )}
         <label className="field">
           {t('login.email')}
-          <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+          <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t('auth.email.placeholder')} />
         </label>
         <label className="field">
           {t('login.password')}
@@ -201,7 +201,7 @@ export function AuthPage({ onAuthenticated }: { onAuthenticated: (account: Accou
             {notifyBy === 'sms' && (
               <label className="field">
                 {t('auth.phone')}
-                <input type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+55 11 90000-0000" />
+                <input type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t('auth.phone.placeholder')} />
               </label>
             )}
           </fieldset>

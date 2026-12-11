@@ -112,7 +112,7 @@ export function App() {
             Verify It
           </a>
           {role && (
-            <nav className="nav" aria-label="Main">
+            <nav className="nav" aria-label={t('nav.label')}>
               {ROUTES_BY_ROLE[role].map((r) => (
                 <a key={r} href={`#/${r}`} aria-current={r === route ? 'page' : undefined}>
                   {t(NAV[r])}
