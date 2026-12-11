@@ -70,3 +70,17 @@ describe('placas de outros países', () => {
     expect(maskPlate('ABC1D23')).toBe('ABC1D**')
   })
 })
+
+describe('placas italianas', () => {
+  it('aceita AB 123 CD com ou sem separadores', () => {
+    expect(normalizePlate('ab123cd', 'IT')).toBe('AB 123 CD')
+    expect(normalizePlate('GA-456-XY', 'IT')).toBe('GA 456 XY')
+  })
+  it('recusa letras que a Itália não usa (I, O, Q, U)', () => {
+    expect(isValidPlate('AI 123 CD', 'IT')).toBe(false)
+    expect(isValidPlate('AB 123 CU', 'IT')).toBe(false)
+  })
+  it('esconde o fim da placa', () => {
+    expect(maskPlate('AB 123 CD')).toBe('AB 123 **')
+  })
+})

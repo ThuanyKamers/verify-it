@@ -10,7 +10,7 @@ export function clean(value: string): string {
 const DE_PATTERN = /^([A-ZÄÖÜ]{1,3})[\s-]*([A-Z]{1,2})[\s-]*([1-9][0-9]{0,3})([EH]?)$/
 
 /** Países de placa aceitos: os dos sites de anúncio que o protótipo cobre. */
-export const PLATE_COUNTRIES = ['DE', 'PT', 'FR', 'BR'] as const
+export const PLATE_COUNTRIES = ['DE', 'PT', 'FR', 'IT', 'BR'] as const
 export type PlateCountry = (typeof PLATE_COUNTRIES)[number]
 
 interface PlateSpec {
@@ -42,6 +42,15 @@ export const PLATES: Record<PlateCountry, PlateSpec> = {
     normalize(v) {
       const m = /^([A-Z]{2})[\s-]*(\d{3})[\s-]*([A-Z]{2})$/.exec(v)
       return m ? `${m[1]}-${m[2]}-${m[3]}` : null
+    },
+  },
+  // Itália: duas letras, três números, duas letras (AB 123 CD). Sem I, O, Q nem U.
+  // É o mesmo desenho da França; sem país escolhido, a França é reconhecida primeiro.
+  IT: {
+    example: 'AB 123 CD',
+    normalize(v) {
+      const m = /^([A-HJ-NPR-TV-Z]{2})[\s-]*(\d{3})[\s-]*([A-HJ-NPR-TV-Z]{2})$/.exec(v)
+      return m ? `${m[1]} ${m[2]} ${m[3]}` : null
     },
   },
   // Mercosul (ABC1D23) e o modelo antigo (ABC-1234), escritos sem hífen.
